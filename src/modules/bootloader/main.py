@@ -28,7 +28,7 @@ import subprocess
 
 import libcalamares
 
-from libcalamares.utils import check_target_env_call
+from libcalamares.utils import check_target_env_call, check_target_env_output
 
 import gettext
 
@@ -389,7 +389,7 @@ def get_efi_suffix_generator(name):
     if name.count("${") > 1:
         raise ValueError("EFI ID {!r} contains multiple generators".format(name))
     import re
-    prefix, generator_name = re.match("(.*)\${([^}]*)}$", name).groups()
+    prefix, generator_name = re.match(r"(.*)\${([^}]*)}$", name).groups()
     if generator_name not in ("SERIAL", "RANDOM", "PHRASE"):
         raise ValueError("EFI suffix {!r} is unknown".format(generator_name))
 
@@ -578,6 +578,8 @@ def get_grub_efi_parameters():
         return "arm64-efi", "grubaa64.efi", "bootaa64.efi"
     elif efi_bitness == "64" and cpu_type == "loongarch64":
         return "loongarch64-efi", "grubloongarch64.efi", "bootloongarch64.efi"
+    elif efi_bitness == "64" and cpu_type == "riscv64":
+        return "riscv64-efi", "grubriscv64.efi", "bootriscv64.efi"
     elif efi_bitness == "64":
         # If it's not ARM, must by AMD64
         return "x86_64-efi", "grubx64.efi", "bootx64.efi"
@@ -605,7 +607,7 @@ def run_grub_mkconfig(partitions, output_file):
         check_target_env_call([libcalamares.job.configuration["grubMkconfig"], "-o", output_file])
 
 
-def run_grub_install(fw_type, partitions, efi_directory):
+def run_grub_install(fw_type, partitions, efi_directory, install_hybrid_grub):
     """
     Runs grub-install in the target environment
 
@@ -616,7 +618,6 @@ def run_grub_install(fw_type, partitions, efi_directory):
     """
 
     is_zfs = any([is_zfs_root(partition) for partition in partitions])
-
     # zfs needs an environment variable set for grub
     if is_zfs:
         check_target_env_call(["sh", "-c", "echo ZPOOL_VDEV_NAME_PATH=1 >> /etc/environment"])
@@ -626,44 +627,62 @@ def run_grub_install(fw_type, partitions, efi_directory):
         efi_bootloader_id = efi_label(efi_directory)
         efi_target, efi_grub_file, efi_boot_file = get_grub_efi_parameters()
 
-        if is_zfs:
-            check_target_env_call(["sh", "-c", "ZPOOL_VDEV_NAME_PATH=1 " + libcalamares.job.configuration["grubInstall"]
-                                   + " --target=" + efi_target + " --efi-directory=" + efi_directory
-                                   + " --bootloader-id=" + efi_bootloader_id + " --force"])
-        else:
-            check_target_env_call([libcalamares.job.configuration["grubInstall"],
-                                   "--target=" + efi_target,
-                                   "--efi-directory=" + efi_directory,
-                                   "--bootloader-id=" + efi_bootloader_id,
-                                   "--force"])
-    else:
-        assert efi_directory is None
-        if libcalamares.globalstorage.value("bootLoader") is None:
-            return
+        grubinstall_command = [
+            libcalamares.job.configuration["grubInstall"],
+            "--target=" + efi_target,
+            "--efi-directory=" + efi_directory,
+            "--bootloader-id=" + efi_bootloader_id,
+            "--force"]
 
-        boot_loader = libcalamares.globalstorage.value("bootLoader")
-        if boot_loader["installPath"] is None:
-            return
+        if is_zfs:
+            # Needs environment to be set for GRUB, so go via the shell
+            check_target_env_call(["sh", "-c", "ZPOOL_VDEV_NAME_PATH=1 " + " ".join(grubinstall_command)])
+        else:
+            check_target_env_call(grubinstall_command)
+
+    else:
+        if libcalamares.globalstorage.value("bootLoader") is None and install_hybrid_grub:
+            efi_install_path = libcalamares.globalstorage.value("efiSystemPartition")
+            if efi_install_path is None or efi_install_path == "":
+                efi_install_path = "/boot/efi"
+            find_esp_disk_command = f"lsblk -o PKNAME \"$(df --output=source '{efi_install_path}' | tail -n1)\""
+            boot_loader_install_path = check_target_env_output(["sh", "-c", find_esp_disk_command]).strip()
+            if not "\n" in boot_loader_install_path:
+                libcalamares.utils.warning(_("Cannot find the drive containing the EFI system partition!"))
+                return
+            boot_loader_install_path = "/dev/" + boot_loader_install_path.split("\n")[1]
+        else:
+            boot_loader = libcalamares.globalstorage.value("bootLoader")
+            boot_loader_install_path = boot_loader["installPath"]
+            if boot_loader_install_path is None:
+                return
+            
+        # boot_loader_install_path points to the physical disk to install GRUB
+        # to. It should start with "/dev/", and be at least as long as the
+        # string "/dev/sda".
+        if not boot_loader_install_path.startswith("/dev/") or len(boot_loader_install_path) < 8:
+            raise ValueError(f"boot_loader_install_path contains unexpected value '{boot_loader_install_path}'")
 
         if is_zfs:
             check_target_env_call(["sh", "-c", "ZPOOL_VDEV_NAME_PATH=1 "
                                    + libcalamares.job.configuration["grubInstall"]
                                    + " --target=i386-pc --recheck --force "
-                                   + boot_loader["installPath"]])
+                                   + boot_loader_install_path])
         else:
             check_target_env_call([libcalamares.job.configuration["grubInstall"],
                                    "--target=i386-pc",
                                    "--recheck",
                                    "--force",
-                                   boot_loader["installPath"]])
+                                   boot_loader_install_path])
 
 
-def install_grub(efi_directory, fw_type):
+def install_grub(efi_directory, fw_type, install_hybrid_grub):
     """
     Installs grub as bootloader, either in pc or efi mode.
 
     :param efi_directory:
     :param fw_type:
+    :param install_hybrid_grub:
     """
     # get the partition from global storage
     partitions = libcalamares.globalstorage.value("partitions")
@@ -671,8 +690,12 @@ def install_grub(efi_directory, fw_type):
         libcalamares.utils.warning(_("Failed to install grub, no partitions defined in global storage"))
         return
 
-    if fw_type == "efi":
+    if fw_type != "bios" and fw_type != "efi":
+        raise ValueError("fw_type must be 'bios' or 'efi'")
+
+    if fw_type == "efi" or install_hybrid_grub:
         libcalamares.utils.debug("Bootloader: grub (efi)")
+        libcalamares.utils.debug(f"install_hybrid_grub: {install_hybrid_grub}")
         installation_root_path = libcalamares.globalstorage.value("rootMountPoint")
         install_efi_directory = installation_root_path + efi_directory
 
@@ -683,7 +706,7 @@ def install_grub(efi_directory, fw_type):
 
         efi_target, efi_grub_file, efi_boot_file = get_grub_efi_parameters()
 
-        run_grub_install(fw_type, partitions, efi_directory)
+        run_grub_install("efi", partitions, efi_directory, install_hybrid_grub)
 
         # VFAT is weird, see issue CAL-385
         install_efi_directory_firmware = (vfat_correct_case(
@@ -712,9 +735,9 @@ def install_grub(efi_directory, fw_type):
             efi_file_target = os.path.join(install_efi_boot_directory, efi_boot_file)
 
             shutil.copy2(efi_file_source, efi_file_target)
-    else:
+    if fw_type == "bios" or install_hybrid_grub:
         libcalamares.utils.debug("Bootloader: grub (bios)")
-        run_grub_install(fw_type, partitions, None)
+        run_grub_install("bios", partitions, efi_directory, install_hybrid_grub)
 
     run_grub_mkconfig(partitions, libcalamares.job.configuration["grubCfg"])
 
@@ -844,7 +867,7 @@ def install_refind(efi_directory):
     update_refind_config(efi_directory, installation_root_path)
 
 
-def prepare_bootloader(fw_type):
+def prepare_bootloader(fw_type, install_hybrid_grub):
     """
     Prepares bootloader.
     Based on value 'efi_boot_loader', it either calls systemd-boot
@@ -868,8 +891,8 @@ def prepare_bootloader(fw_type):
         try:
             efi_boot_loader = libcalamares.job.configuration["efiBootLoader"]
         except KeyError:
-            if fw_type == "efi":
-                libcalamares.utils.warning("Configuration missing both efiBootLoader and efiBootLoaderVar on an EFI "
+            if fw_type == "efi" or install_hybrid_grub:
+                libcalamares.utils.warning("Configuration missing both efiBootLoader and efiBootLoaderVar on an EFI-enabled  "
                                            "system, bootloader not installed")
                 return
             else:
@@ -894,7 +917,7 @@ def prepare_bootloader(fw_type):
     elif efi_boot_loader == "refind" and fw_type == "efi":
         install_refind(efi_directory)
     elif efi_boot_loader == "grub" or fw_type != "efi":
-        install_grub(efi_directory, fw_type)
+        install_grub(efi_directory, fw_type, install_hybrid_grub)
     else:
         libcalamares.utils.debug("WARNING: the combination of "
                                  "boot-loader '{!s}' and firmware '{!s}' "
@@ -909,8 +932,15 @@ def run():
     """
 
     fw_type = libcalamares.globalstorage.value("firmwareType")
+    boot_loader = libcalamares.globalstorage.value("bootLoader")
 
-    if libcalamares.globalstorage.value("bootLoader") is None and fw_type != "efi":
+    install_hybrid_grub = libcalamares.job.configuration.get("installHybridGRUB", False)
+    efi_boot_loader = libcalamares.job.configuration.get("efiBootLoader", "")
+
+    if install_hybrid_grub == True and efi_boot_loader != "grub":
+        raise ValueError(f"efi_boot_loader '{efi_boot_loader}' is illegal when install_hybrid_grub is 'true'!")
+
+    if boot_loader is None and fw_type != "efi":
         libcalamares.utils.warning("Non-EFI system, and no bootloader is set.")
         return None
 
@@ -923,7 +953,7 @@ def run():
             return None
 
     try:
-        prepare_bootloader(fw_type)
+        prepare_bootloader(fw_type, install_hybrid_grub)
     except subprocess.CalledProcessError as e:
         libcalamares.utils.warning(str(e))
         libcalamares.utils.debug("stdout:" + str(e.stdout))

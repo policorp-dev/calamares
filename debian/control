@@ -1,12 +1,14 @@
 Source: calamares
 Section: utils
 Priority: optional
-Maintainer: Edson Juliano Drosdeck <edson@policorp.com.br>
+Maintainer: Debian Qt/KDE Maintainers <debian-qt-kde@lists.debian.org>
+Uploaders: Jonathan Carter <jcc@debian.org>
 Build-Depends: cmake,
                cryptsetup <!nocheck>,
                debhelper-compat (= 13),
                extra-cmake-modules,
                gettext,
+	       libcrypt-dev,
                libkf6config-dev,
                libkf6coreaddons-dev,
 	       libkf6crash-dev,
@@ -21,10 +23,9 @@ Build-Depends: cmake,
                libpolkit-qt6-1-dev,
                libpwquality-dev,
                libboost-python-dev,
-               libqt6svg6-dev,
                libyaml-cpp-dev,
                os-prober <!nocheck>,
-               pkg-config,
+               pkgconf,
                pkg-kde-tools,
                pkexec,
                python3:any,
@@ -32,15 +33,18 @@ Build-Depends: cmake,
                qml-module-qtquick-privatewidgets,
                qml-module-qtquick-window2,
                qml-module-qtquick2,
-               qt6-base-dev
-Standards-Version: 4.7.0
+               qt6-base-dev,
+               qt6-svg-dev
+Standards-Version: 4.7.3
 Rules-Requires-Root: no
-Homepage: https://github.com/calamares/calamares
+Homepage: https://codeberg.org/Calamares/calamares
+Vcs-Browser: https://salsa.debian.org/qt-kde-team/extras/calamares
+Vcs-Git: https://salsa.debian.org/qt-kde-team/extras/calamares.git
 
 Package: calamares
 Architecture: linux-any
 Depends: os-prober, ${misc:Depends}, ${shlibs:Depends}
-Recommends: btrfs-progs, squashfs-tools
+Recommends: btrfs-progs, squashfs-tools, qml6-module-qtquick-window
 Replaces: calamares-extensions (<< 3.3.12-1)
 Breaks: calamares-extensions (<<3.3.12-1)
 Description: distribution-independent installer framework

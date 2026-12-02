@@ -1,14 +1,95 @@
-calamares (3.3.Policorp-3) unstable; urgency=medium
+calamares (3.4.3-1) unstable; urgency=medium
 
-  * Added patch to remove mkinitcpio verify
+  [ Nicholas D Steeves ]
+  * Add 0001-use-Debian-rootfs-btrfs-subvol.patch to create the same
+    layout as debian-installer. (Closes: #1104552, #1110763, #1050292)
 
- -- Edson Juliano Drosdeck <edson@policorp.com.br>  Thu, 13 Nov 2025 12:35:22 +0000
+  [ Jonathan Carter ]
+  * New upstream release (Closes: #1143448)
+  * Update some dangling locations for Codeberg move: (Closes: #1148139)
+    - Update homepage in debian/control
 
-calamares (3.3.Policorp-2) unstable; urgency=medium
+ -- Jonathan Carter <jcc@debian.org>  Mon, 21 Sep 2026 11:39:10 +0200
 
-  * Updated version in Policorp
+calamares (3.4.2-1.1) unstable; urgency=medium
 
- -- Edson Juliano Drosdeck <edson@policorp.com.br>  Tue, 24 Jun 2025 12:19:54 -0300
+  * Non-maintainer upload.
+  * Build-Depends: libqt6svg6-dev -> qt6-svg-dev (Closes: #1141105)
+
+ -- Adrian Bunk <bunk@debian.org>  Mon, 06 Jul 2026 21:37:46 +0300
+
+calamares (3.4.2-1) unstable; urgency=medium
+
+  * New upstream release
+  * Merge MR!8 (thanks jbicha)
+    - Update upstream metadata
+    - Add upstream signing key
+  * Remove debian/patches:
+    - Calamares no longer builds with fatal-warnings
+
+ -- Jonathan Carter <jcc@debian.org>  Tue, 10 Mar 2026 18:56:09 +0200
+
+calamares (3.4.0-2) unstable; urgency=medium
+
+  * Move qml6-module-qtquick-window from build-depends to recommends 
+
+ -- Jonathan Carter <jcc@debian.org>  Mon, 09 Mar 2026 15:30:15 +0200
+
+calamares (3.4.0-1) unstable; urgency=medium
+
+  * New upstream release
+  * New upstream location at Codeberg:
+    - Update copyright file
+    - Update debian/upstream/metadata
+  * Add qml6-module-qtquick-window as a dependency
+    (Closes: #1128938)
+
+ -- Jonathan Carter <jcc@debian.org>  Mon, 09 Mar 2026 14:33:22 +0200
+
+calamares (3.3.14-6) unstable; urgency=medium
+
+  * Team upload.
+
+  [ Aurélien COUDERC ]
+  * Switch from transitional pkg-config to pkgconf build dependency.
+  * Bump Standards-Version to 4.7.3, no change required.
+  * Switch to debian/watch format version 5.
+  * Minor copyright info fix.
+
+ -- Aurélien COUDERC <coucouf@debian.org>  Thu, 15 Jan 2026 08:09:03 +0100
+
+calamares (3.3.14-5.1) unstable; urgency=medium
+
+  * Non-maintainer upload.
+  * Don't build with -Wl,--fatal-warnings. (Closes: #1110449)
+
+ -- Adrian Bunk <bunk@debian.org>  Tue, 16 Dec 2025 07:24:20 +0200
+
+calamares (3.3.14-5) unstable; urgency=medium
+
+  * Restore debian/rules 
+
+ -- Jonathan Carter <jcc@debian.org>  Tue, 02 Dec 2025 16:05:13 +0200
+
+calamares (3.3.14-4) unstable; urgency=medium
+
+  * Ignore gcs warnings on arm64 (Closes: #1110449)
+  * Set maintainer to Debian Qt/KDE Maintainers (Closes: #1111784)
+
+ -- Jonathan Carter <jcc@debian.org>  Tue, 02 Dec 2025 13:19:45 +0200
+
+calamares (3.3.14-3) unstable; urgency=medium
+
+  * No change upload 
+
+ -- Jonathan Carter <jcc@debian.org>  Wed, 13 Aug 2025 22:16:14 +0200
+
+calamares (3.3.14-2) unstable; urgency=medium
+
+  * Add libcrypt-dev as a build-dependency
+    (Closes: #1107002)
+
+ -- Jonathan Carter <jcc@debian.org>  Wed, 13 Aug 2025 21:43:18 +0200
 
 calamares (3.3.14-1) unstable; urgency=medium
 
