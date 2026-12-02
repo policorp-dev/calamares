@@ -31,7 +31,7 @@ Index: calamares/lang/calamares_pt_BR.ts
        <location filename="../src/modules/welcome/Config.cpp" line="80"/>
        <source>This program will ask you some questions and set up %2 on your computer.</source>
 -      <translation>Este programa irá fazer-lhe algumas perguntas e configurar %2 no computador.</translation>
-+      <translation>O instalador irá fazer-lhe algumas perguntas e configurar %2 no computador.</translation>
++      <translation>O instalador irá fazer-lhe algumas perguntas e configurar o %2 no computador.</translation>
      </message>
      <message>
        <location filename="../src/modules/welcome/Config.cpp" line="264"/>
@@ -59,3 +59,21 @@ Index: calamares/lang/calamares_pt_BR.ts
      </message>
    </context>
    <context>
+@@ -3687,7 +3687,7 @@ Saída:
+       <location filename="../src/modules/welcomeq/Recommended.qml" line="40"/>
+       <source>&lt;p&gt;This computer does not satisfy some of the recommended requirements for setting up %1.&lt;br/&gt;
+         Setup can continue, but some features might be disabled.&lt;/p&gt;</source>
+-      <translation>&lt;p&gt;Este computador não satisfaz alguns dos requisitos recomendados para configurar %1.&lt;br/&gt;
++      <translation>&lt;p&gt;Este computador não satisfaz alguns dos requisitos recomendados para configurar o %1.&lt;br/&gt;
+         A configuração pode continuar, mas alguns recursos podem ser desativados.&lt;/p&gt;</translation>
+     </message>
+   </context>
+@@ -3734,7 +3734,7 @@ Saída:
+       <location filename="../src/modules/welcomeq/Requirements.qml" line="39"/>
+       <source>&lt;p&gt;This computer does not satisfy some of the recommended requirements for setting up %1.&lt;br/&gt;
+         Setup can continue, but some features might be disabled.&lt;/p&gt;</source>
+-      <translation>&lt;p&gt;Este computador não satisfaz alguns dos requisitos recomendados para configurar %1.&lt;br/&gt;
++      <translation>&lt;p&gt;Este computador não satisfaz alguns dos requisitos recomendados para configurar o %1.&lt;br/&gt;
+         A configuração pode continuar, mas alguns recursos podem ser desativados.&lt;/p&gt;</translation>
+     </message>
+   </context>
