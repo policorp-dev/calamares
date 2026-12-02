@@ -1,0 +1,61 @@
+Index: calamares/lang/calamares_pt_BR.ts
+===================================================================
+--- calamares.orig/lang/calamares_pt_BR.ts
++++ calamares/lang/calamares_pt_BR.ts
+@@ -1126,47 +1126,47 @@ O instalador será fechado e todas as al
+     <message>
+       <location filename="../src/modules/welcome/Config.cpp" line="57"/>
+       <source>This computer does not satisfy the minimum requirements for setting up %1.&lt;br/&gt;Setup cannot continue.</source>
+-      <translation>Este computador não satisfaz os requisitos mínimos para configurar %1.&lt;br/&gt;A configuração não pode continuar.</translation>
++      <translation>Este computador não satisfaz os requisitos mínimos para configurar o %1.&lt;br/&gt;A configuração não pode continuar.</translation>
+     </message>
+     <message>
+       <location filename="../src/modules/welcome/Config.cpp" line="60"/>
+       <source>This computer does not satisfy the minimum requirements for installing %1.&lt;br/&gt;Installation cannot continue.</source>
+-      <translation>Este computador não satisfaz os requisitos mínimos para configurar %1.&lt;br/&gt;A instalação não pode continuar.</translation>
++      <translation>Este computador não satisfaz os requisitos mínimos para configurar o %1.&lt;br/&gt;A instalação não pode continuar.</translation>
+     </message>
+     <message>
+       <location filename="../src/modules/welcome/Config.cpp" line="66"/>
+       <source>This computer does not satisfy some of the recommended requirements for setting up %1.&lt;br/&gt;Setup can continue, but some features might be disabled.</source>
+-      <translation>Este computador não satisfaz alguns dos requisitos recomendados para configurar %1.&lt;br/&gt;A configuração pode continuar, mas alguns recursos podem ser desativados.</translation>
++      <translation>Este computador não satisfaz alguns dos requisitos recomendados para configurar o %1.&lt;br/&gt;A configuração pode continuar, mas alguns recursos podem ser desativados.</translation>
+     </message>
+     <message>
+       <location filename="../src/modules/welcome/Config.cpp" line="70"/>
+       <source>This computer does not satisfy some of the recommended requirements for installing %1.&lt;br/&gt;Installation can continue, but some features might be disabled.</source>
+-      <translation>Este computador não satisfaz alguns dos requisitos recomendados para instalar %1.&lt;br/&gt;A instalação pode continuar, mas alguns recursos podem ser desativados.</translation>
++      <translation>Este computador não satisfaz alguns dos requisitos recomendados para instalar o %1.&lt;br/&gt;A instalação pode continuar, mas alguns recursos podem ser desativados.</translation>
+     </message>
+     <message>
+       <location filename="../src/modules/welcome/Config.cpp" line="80"/>
+       <source>This program will ask you some questions and set up %2 on your computer.</source>
+-      <translation>Este programa irá fazer-lhe algumas perguntas e configurar %2 no computador.</translation>
++      <translation>O instalador irá fazer-lhe algumas perguntas e configurar %2 no computador.</translation>
+     </message>
+     <message>
+       <location filename="../src/modules/welcome/Config.cpp" line="264"/>
+       <source>&lt;h1&gt;Welcome to the Calamares setup program for %1&lt;/h1&gt;</source>
+-      <translation>&lt;h1&gt;Bem-vindo ao programa de configuração Calamares para %1&lt;/h1&gt;</translation>
++      <translation>&lt;h1&gt;Bem-vindo ao programa de configuração Calamares para o %1&lt;/h1&gt;</translation>
+     </message>
+     <message>
+       <location filename="../src/modules/welcome/Config.cpp" line="265"/>
+       <source>&lt;h1&gt;Welcome to %1 setup&lt;/h1&gt;</source>
+-      <translation>&lt;h1&gt;Bem-vindo à configuração de %1&lt;/h1&gt;</translation>
++      <translation>&lt;h1&gt;Bem-vindo à configuração do %1&lt;/h1&gt;</translation>
+     </message>
+     <message>
+       <location filename="../src/modules/welcome/Config.cpp" line="269"/>
+       <source>&lt;h1&gt;Welcome to the Calamares installer for %1&lt;/h1&gt;</source>
+-      <translation>&lt;h1&gt;Bem-vindo ao instalador Calamares para %1&lt;/h1&gt;</translation>
++      <translation>&lt;h1&gt;Bem-vindo ao instalador Calamares para o %1&lt;/h1&gt;</translation>
+     </message>
+     <message>
+       <location filename="../src/modules/welcome/Config.cpp" line="270"/>
+       <source>&lt;h1&gt;Welcome to the %1 installer&lt;/h1&gt;</source>
+-      <translation>&lt;h1&gt;Bem-vindo ao instalador de %1&lt;/h1&gt;</translation>
++      <translation>&lt;h1&gt;Bem-vindo ao instalador do %1&lt;/h1&gt;</translation>
+     </message>
+   </context>
+   <context>
